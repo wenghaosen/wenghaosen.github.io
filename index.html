@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什么？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        /* 顶部标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 10px;
+        }
+        
+        .title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* 中间卡片区域 */
+        .card {
+            flex: 1;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:active {
+            transform: translateY(4px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .food-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+        
+        .food-name {
+            font-size: 24px;
+            font-weight: 500;
+            color: #333;
+            text-align: center;
+            line-height: 36px;
+        }
+        
+        /* 底部按钮区域 */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .decision-button, .add-button {
+            height: 60px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+            border: none;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .decision-button {
+            background-color: #ff6b6b;
+        }
+        
+        .add-button {
+            background-color: #4ecdc4;
+        }
+        
+        .decision-button:hover, .add-button:hover {
+            opacity: 0.9;
+        }
+        
+        .decision-button:active, .add-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* 对话框样式 */
+        .dialog-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .dialog {
+            background-color: white;
+            border-radius: 16px;
+            padding: 25px;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .dialog-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .food-input {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 50px;
+        }
+        
+        .dialog-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .cancel-button, .confirm-button {
+            flex: 1;
+            height: 50px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .cancel-button {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+        
+        .confirm-button {
+            background-color: #4ecdc4;
+            color: white;
+        }
+        
+        .cancel-button:hover, .confirm-button:hover {
+            opacity: 0.9;
+        }
+        
+        .cancel-button:active, .confirm-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 28px;
+            }
+            
+            .food-name {
+                font-size: 20px;
+            }
+            
+            .decision-button, .add-button {
+                height: 50px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部标题区域 -->
+        <div class="header">
+            <h1 class="title">今天吃什么？</h1>
+        </div>
+        
+        <!-- 中间卡片区域 -->
+        <div class="card">
+            <img id="foodImage" class="food-image" src="" alt="美食图片" style="display: none;">
+            <p class="food-name" id="foodName">点击下方按钮获取推荐</p>
+        </div>
+        
+        <!-- 底部按钮区域 -->
+        <div class="button-container">
+            <button class="decision-button" onclick="getRandomFood()">帮我决定</button>
+            <button class="add-button" onclick="showAddDialog()">添加美食</button>
+        </div>
+        
+        <!-- 添加美食对话框 -->
+        <div class="dialog-container" id="addDialog" style="display: none;">
+            <div class="dialog">
+                <h2 class="dialog-title">添加美食</h2>
+                <input type="text" class="food-input" id="newFood" placeholder="请输入美食名称">
+                <input type="text" class="food-input" id="newFoodUrl" placeholder="请输入图片URL（可选）">
+                <div class="dialog-buttons">
+                    <button class="cancel-button" onclick="cancelAddFood()">取消</button>
+                    <button class="confirm-button" onclick="addFood()">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Supabase配置
+        const supabaseUrl = 'https://kifizdxpnftbvnzsqqfu.supabase.co';
+        const supabaseKey = 'sb_publishable_ZmKP5BpCYb5YPndGFwm69g_5ZTMo3YH';
+        
+        // 数据存储
+        let foodList = [];
+        let recommendedFood = '';
+        let recommendedFoodUrl = '';
+        
+        // Supabase API调用
+        async function fetchFromSupabase(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${supabaseUrl}${endpoint}`, {
+                    ...options,
+                    headers: {
+                        'apikey': supabaseKey,
+                        'Authorization': `Bearer ${supabaseKey}`,
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    }
+                });
+                
+                if (!response.ok) {
+                    // 处理409错误（重复记录）
+                    if (response.status === 409) {
+                        throw new Error('该美食已存在');
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // 检查响应是否为空
+                const text = await response.text();
+                return text ? JSON.parse(text) : {};
+            } catch (error) {
+                console.error('Supabase API error:', error);
+                throw error;
+            }
+        }
+        
+        // 从Supabase加载美食列表
+        async function loadFoodList() {
+            try {
+                const data = await fetchFromSupabase('/rest/v1/foods?select=name,url');
+                
+                if (data && data.length > 0) {
+                    foodList = data.map(item => item.name);
+                }
+            } catch (error) {
+                console.error('加载美食列表失败:', error);
+                alert('加载失败，请重试');
+            }
+        }
+        
+        // 随机获取一道美食
+        async function getRandomFood() {
+            try {
+                if (foodList.length === 0) {
+                    alert('请先添加美食');
+                    return;
+                }
+                
+                // 从Supabase获取所有美食，然后在客户端随机选择
+                const data = await fetchFromSupabase('/rest/v1/foods?select=name,url');
+                
+                if (data && data.length > 0) {
+                    // 随机选择一道美食
+                    const randomIndex = Math.floor(Math.random() * data.length);
+                    const randomFood = data[randomIndex];
+                    
+                    recommendedFood = randomFood.name;
+                    recommendedFoodUrl = randomFood.url || '';
+                    
+                    document.getElementById('foodName').textContent = recommendedFood;
+                    const foodImage = document.getElementById('foodImage');
+                    if (recommendedFoodUrl) {
+                        foodImage.src = recommendedFoodUrl;
+                        foodImage.style.display = 'block';
+                    } else {
+                        foodImage.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('获取随机美食失败:', error);
+                alert('获取失败，请重试');
+            }
+        }
+        
+        // 显示添加美食对话框
+        function showAddDialog() {
+            document.getElementById('addDialog').style.display = 'flex';
+            document.getElementById('newFood').value = '';
+            document.getElementById('newFoodUrl').value = '';
+        }
+        
+        // 取消添加美食
+        function cancelAddFood() {
+            document.getElementById('addDialog').style.display = 'none';
+        }
+        
+        // 添加美食
+        async function addFood() {
+            const newFood = document.getElementById('newFood').value.trim();
+            const newFoodUrl = document.getElementById('newFoodUrl').value.trim();
+            
+            if (!newFood) {
+                alert('请输入美食名称');
+                return;
+            }
+            
+            try {
+                // 添加到Supabase
+                await fetchFromSupabase('/rest/v1/foods', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: newFood,
+                        url: newFoodUrl.trim() || null
+                    })
+                });
+                
+                // 更新本地列表
+                foodList.push(newFood);
+                
+                // 关闭对话框
+                document.getElementById('addDialog').style.display = 'none';
+                
+                // 提示添加成功
+                alert('添加成功');
+            } catch (error) {
+                console.error('添加美食失败:', error);
+                // 显示具体错误信息
+                alert(error.message || '添加失败，请重试');
+            }
+        }
+        
+        // 页面加载时初始化
+        window.onload = loadFoodList;
+    </script>
+</body>
+</html>
